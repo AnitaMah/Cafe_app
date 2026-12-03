@@ -1,7 +1,6 @@
-/// Naomi's Coffee Club — companion app entry point.
-///
-/// Wires up [AppTheme.theme] and mounts [RootNav], the five-tab navigation
-/// shell shared by every screen in `lib/screens/`.
+/// Companion app entry point — white-labelable via [BrandConfig], with a
+/// pickable [DesignVariant] (see [InfoScreen]'s design picker) swapping the
+/// whole visual language at runtime.
 library;
 
 import 'package:flutter/material.dart';
@@ -12,25 +11,53 @@ import 'screens/info_screen.dart';
 import 'screens/location_screen.dart';
 import 'screens/menu_screen.dart';
 import 'theme/app_theme.dart';
+import 'theme/brand.dart';
+import 'theme/design_variant.dart';
+import 'theme/variant_controller.dart';
+import 'widgets/variant_background.dart';
+
+const _appBarHeight = kToolbarHeight;
 
 /// Starts the app.
 void main() {
   runApp(const NaomisApp());
 }
 
-/// Root widget for Naomi's Coffee Club.
-///
-/// Applies [AppTheme.theme] app-wide and shows [RootNav] as the home screen.
-class NaomisApp extends StatelessWidget {
-  const NaomisApp({super.key});
+/// Root widget. Owns the [VariantController] and rebuilds [MaterialApp]'s
+/// theme whenever the picked [DesignVariant] changes.
+class NaomisApp extends StatefulWidget {
+  const NaomisApp({super.key, this.brand = BrandConfig.naomis});
+
+  final BrandConfig brand;
+
+  @override
+  State<NaomisApp> createState() => _NaomisAppState();
+}
+
+class _NaomisAppState extends State<NaomisApp> {
+  final _variantController = VariantController();
+
+  @override
+  void dispose() {
+    _variantController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: "Naomi's Coffee Club",
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.theme,
-      home: const RootNav(),
+    return AppVariantScope(
+      controller: _variantController,
+      child: AnimatedBuilder(
+        animation: _variantController,
+        builder: (context, _) {
+          return MaterialApp(
+            title: widget.brand.name,
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.themeFor(_variantController.value),
+            home: RootNav(brand: widget.brand),
+          );
+        },
+      ),
     );
   }
 }
@@ -41,7 +68,9 @@ class NaomisApp extends StatelessWidget {
 /// doesn't rebuild them or lose scroll position, and owns the
 /// [BottomNavigationBar] that drives [_selectedIndex].
 class RootNav extends StatefulWidget {
-  const RootNav({super.key});
+  const RootNav({super.key, required this.brand});
+
+  final BrandConfig brand;
 
   @override
   State<RootNav> createState() => _RootNavState();
@@ -55,11 +84,11 @@ class _RootNavState extends State<RootNav> {
   /// One instance per tab. [HomeScreen] gets [_onTap] so its "Find us" /
   /// "View menu" shortcuts can jump to another tab directly.
   late final List<Widget> _screens = [
-    HomeScreen(onNavigate: _onTap),
+    HomeScreen(brand: widget.brand, onNavigate: _onTap),
     const MenuScreen(),
     const EventsScreen(),
     const LocationScreen(),
-    const InfoScreen(),
+    InfoScreen(brand: widget.brand),
   ];
 
   /// Bottom nav bar icon + label for each tab, in the same order as
@@ -80,11 +109,25 @@ class _RootNavState extends State<RootNav> {
 
   @override
   Widget build(BuildContext context) {
+    final isGlass = AppVariantScope.of(context).value == DesignVariant.liquidGlass;
+    final topInset = isGlass
+        ? MediaQuery.of(context).padding.top + _appBarHeight
+        : 0.0;
+
     return Scaffold(
-      appBar: AppBar(title: const Text("NAOMI'S COFFEE CLUB")),
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: _screens,
+      extendBodyBehindAppBar: isGlass,
+      appBar: AppBar(title: Text(widget.brand.name)),
+      body: VariantBackground(
+        child: SafeArea(
+          top: !isGlass,
+          child: Padding(
+            padding: EdgeInsets.only(top: topInset),
+            child: IndexedStack(
+              index: _selectedIndex,
+              children: _screens,
+            ),
+          ),
+        ),
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
