@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/menu_data.dart';
 import '../theme/app_theme.dart';
+import '../theme/variant_controller.dart';
 
 /// The Menu tab: every [MenuCategory] in [menuData], with each item's name,
 /// optional description, and price.
@@ -13,6 +14,7 @@ class MenuScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final palette = AppPalette.forVariant(AppVariantScope.of(context).value);
 
     return ListView.builder(
       padding: const EdgeInsets.all(20),
@@ -26,7 +28,7 @@ class MenuScreen extends StatelessWidget {
             children: [
               Text(category.name, style: textTheme.titleLarge),
               const SizedBox(height: 8),
-              Divider(color: AppColors.tan.withValues(alpha: 0.3)),
+              Divider(color: palette.textMuted.withValues(alpha: 0.3)),
               ...category.items.map(
                 (item) => Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
@@ -44,7 +46,7 @@ class MenuScreen extends StatelessWidget {
                                 child: Text(
                                   item.description!,
                                   style: TextStyle(
-                                    color: AppColors.tan,
+                                    color: palette.textMuted,
                                     fontSize: 13,
                                   ),
                                 ),

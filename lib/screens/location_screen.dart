@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/variant_controller.dart';
 
 /// The Location tab: address, opening hours, and a button that opens the
 /// address in Google Maps.
@@ -21,6 +22,7 @@ class LocationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final palette = AppPalette.forVariant(AppVariantScope.of(context).value);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
@@ -30,7 +32,7 @@ class LocationScreen extends StatelessWidget {
           Text(
             'VISIT',
             style: TextStyle(
-              color: AppColors.accent,
+              color: palette.accent,
               letterSpacing: 2,
               fontSize: 12,
               fontWeight: FontWeight.w500,
@@ -43,19 +45,19 @@ class LocationScreen extends StatelessWidget {
             'AB 13\nHeilbronn, Germany',
             style: textTheme.titleLarge?.copyWith(
               fontStyle: FontStyle.normal,
-              color: AppColors.cream,
+              color: palette.text,
               fontSize: 20,
             ),
           ),
           const SizedBox(height: 20),
-          const _HoursRow(label: 'Brunch', hours: '9:00 – 15:00'),
-          const _HoursRow(label: 'Mon – Thu', hours: '9:00 – 21:00'),
-          const _HoursRow(label: 'Fri – Sun', hours: '9:00 – 23:00'),
+          _HoursRow(label: 'Brunch', hours: '9:00 – 15:00', color: palette.text),
+          _HoursRow(label: 'Mon – Thu', hours: '9:00 – 21:00', color: palette.text),
+          _HoursRow(label: 'Fri – Sun', hours: '9:00 – 23:00', color: palette.text),
           const SizedBox(height: 16),
           Text(
             'No reservations — just come as you are.',
             style: TextStyle(
-              color: AppColors.tan,
+              color: palette.textMuted,
               fontStyle: FontStyle.italic,
               fontSize: 13,
             ),
@@ -77,8 +79,9 @@ class LocationScreen extends StatelessWidget {
 class _HoursRow extends StatelessWidget {
   final String label;
   final String hours;
+  final Color color;
 
-  const _HoursRow({required this.label, required this.hours});
+  const _HoursRow({required this.label, required this.hours, required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -87,8 +90,8 @@ class _HoursRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(fontSize: 14)),
-          Text(hours, style: const TextStyle(fontSize: 14)),
+          Text(label, style: TextStyle(fontSize: 14, color: color)),
+          Text(hours, style: TextStyle(fontSize: 14, color: color)),
         ],
       ),
     );
